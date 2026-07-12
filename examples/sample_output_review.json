@@ -1,0 +1,34 @@
+{
+  "overall_quality": 4,
+  "summary": "Ο κώδικας είναι λειτουργικός σε βασικές περιπτώσεις αλλά έχει σοβαρό κενό ασφαλείας (SQL injection), δεν κλείνει τη σύνδεση με τη βάση και δεν χειρίζεται edge cases.",
+  "findings": [
+    {
+      "severity": "error",
+      "line": 7,
+      "title": "SQL Injection",
+      "description": "Το query χτίζεται με συνένωση string από είσοδο χρήστη. Κακόβουλο username (π.χ. ' OR '1'='1) μπορεί να διαβάσει όλη τη βάση.",
+      "suggestion": "Χρησιμοποίησε παραμετροποιημένο query: cursor.execute(\"SELECT * FROM users WHERE name = ?\", (username,))"
+    },
+    {
+      "severity": "warning",
+      "line": 5,
+      "title": "Η σύνδεση δεν κλείνει ποτέ",
+      "description": "Το connection μένει ανοιχτό, με πιθανή διαρροή πόρων.",
+      "suggestion": "Χρησιμοποίησε context manager: with sqlite3.connect(db_path) as conn: ..."
+    },
+    {
+      "severity": "error",
+      "line": 15,
+      "title": "ZeroDivisionError σε κενή λίστα",
+      "description": "Αν η λίστα numbers είναι κενή, το len(numbers) είναι 0 και η διαίρεση σκάει.",
+      "suggestion": "Έλεγξε πρώτα: if not numbers: return 0 (ή raise ValueError, ανάλογα με το ζητούμενο)."
+    },
+    {
+      "severity": "info",
+      "line": 11,
+      "title": "Επανεφεύρεση του sum()",
+      "description": "Ο βρόχος άθροισης μπορεί να αντικατασταθεί με το built-in sum().",
+      "suggestion": "return sum(numbers) / len(numbers)"
+    }
+  ]
+}

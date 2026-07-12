@@ -1,82 +1,52 @@
 # CodeMentor — AI Code Assistant
 
-## 1. Περιγραφή
+Εφαρμογή Generative AI που εξηγεί, κάνει code review, τεκμηριώνει κώδικα και παράγει unit tests.
 
-Το **CodeMentor** είναι μια εφαρμογή Generative AI που βοηθά προγραμματιστές (ιδιαίτερα αρχάριους) να δουλέψουν με κώδικα. Ο χρήστης επικολλά κώδικα ή ανεβάζει αρχείο και επιλέγει μία από τέσσερις λειτουργίες:
+Αρχιτεκτονική: Gradio UI -> FastAPI backend -> GenAI Layer.
 
-- **Εξήγηση** — εξηγεί τι κάνει ο κώδικας, προσαρμοσμένα στο επίπεδο του χρήστη.
-- **Code Review** — εντοπίζει bugs, θέματα ασφάλειας και κακές πρακτικές, με δομημένα ευρήματα (severity, γραμμή, πρόταση διόρθωσης).
-- **Τεκμηρίωση** — προσθέτει docstrings και σχόλια χωρίς να αλλάζει τη λογική.
-- **Unit Tests** — παράγει εκτελέσιμα tests (pytest για Python).
+Τελική εργασία — AI for Developers (ΟΠΑ, ΚΕΔΙΒΙΜ).
 
-**Αρχιτεκτονική:** Gradio UI → FastAPI backend → GenAI Layer (prompts, LLM, structured outputs).
+## 1. Installation
 
-## 2. Installation
+    git clone https://github.com/georousos/code-mentor.git
+    cd code-mentor
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+    copy .env.example .env
 
-Απαιτείται Python 3.10+.
+Άνοιξε το .env και συμπλήρωσε το LLM_API_KEY σου.
 
+## 2. Run backend
 
-git clone <repo-url>
-cd code-mentor
+    uvicorn app.main:app --reload
 
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+Swagger docs: http://127.0.0.1:8000/docs
 
-pip install -r requirements.txt
+## 3. Run UI
 
-cp .env.example .env             # Windows: copy .env.example .env
-# Άνοιξε το .env και βάλε LLM_API_KEY 
+Σε δεύτερο terminal, με ενεργό το venv:
 
+    python ui/gradio_app.py
 
-## 3. Run backend
+Άνοιξε το http://127.0.0.1:7860
 
+## 4. API endpoints
 
-uvicorn app.main:app --reload
+- GET /health — έλεγχος λειτουργίας
+- POST /api/explain — εξήγηση κώδικα ανά επίπεδο χρήστη
+- POST /api/review — code review με structured JSON ευρήματα
+- POST /api/document — προσθήκη docstrings και σχολίων
+- POST /api/tests — δημιουργία unit tests
 
+## 5. GenAI logic
 
-Το API τρέχει στο `http://127.0.0.1:8000`. Έλεγχος: `http://127.0.0.1:8000/health`
+- Role-based system prompts: διαφορετικός ρόλος ανά λειτουργία (app/services/prompts.py)
+- Prompt engineering: δυναμικά prompts με γλώσσα και επίπεδο χρήστη, temperature 0.2
+- Structured outputs: αυστηρό JSON με επικύρωση Pydantic (app/schemas/code.py)
 
-## 4. Run UI
+## 6. Documentation
 
-Σε **δεύτερο** terminal (με ενεργό το virtualenv):
+Πλήρες documentation: docs/CodeMentor_Documentation.docx
 
-
-python ui/gradio_app.py
-
-
-Το UI ανοίγει στο `http://127.0.0.1:7860`.
-
-## 5. API endpoints
-
-Αυτόματη τεκμηρίωση Swagger/OpenAPI: **http://127.0.0.1:8000/docs**
-
-| Method | Endpoint | Περιγραφή |
-|---|---|---|
-| GET | `/health` | Έλεγχος λειτουργίας |
-| POST | `/api/explain` | Εξήγηση κώδικα (προσαρμογή στο επίπεδο χρήστη) |
-| POST | `/api/review` | Code review με structured JSON ευρήματα |
-| POST | `/api/document` | Προσθήκη docstrings/σχολίων |
-| POST | `/api/tests` | Δημιουργία unit tests |
-
-Κοινό request body:
-
-
-{
-  "code": "def add(a, b): return a + b",
-  "language": "python",
-  "level": "beginner"
-}
-
-## 6. GenAI logic
-
-Η εφαρμογή αξιοποιεί τρεις τεχνικές GenAI (αιτιολόγηση στο πλήρες documentation):
-
-1. **System prompts / role-based instructions** — κάθε λειτουργία έχει διαφορετικό ρόλο (καθηγητής, senior reviewer, technical writer, QA engineer). Βλ. `app/services/prompts.py`.
-2. **Prompt engineering** — δυναμικά prompts με βάση γλώσσα και επίπεδο χρήστη· χαμηλό temperature (0.2) για συνέπεια.
-3. **Structured outputs (JSON schemas)** — review/document/tests επιστρέφουν αυστηρό JSON (μέσω `response_format: json_object`) που επικυρώνεται με Pydantic πριν φτάσει στο UI. Βλ. `app/schemas/code.py` και `app/services/llm_service.py`.
-
-## 7. Documentation link
-
-Το πλήρες documentation βρίσκεται στο [`docs/CodeMentor_Documentation.docx`](docs/CodeMentor_Documentation.docx).
-
-Παραδείγματα χρήσης (sample inputs/outputs): φάκελος [`examples/`](examples/).
+Παραδείγματα χρήσης: φάκελος examples/
